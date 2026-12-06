@@ -29,15 +29,18 @@
             background: #111;
             color: #ccc;
             border: 1px solid #444;
-            height: 150px;
+            height: 220px;
             overflow-y: scroll;
             text-align: left;
             padding: 15px;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
+            line-height: 1.5;
             margin-bottom: 20px;
             border-radius: 4px;
         }
-        .legal-box h3 { color: white; margin-top: 0; font-size: 0.9rem; }
+        .legal-box h3 { color: white; margin-top: 12px; margin-bottom: 4px; font-size: 0.9rem; }
+        .legal-box h3:first-child { margin-top: 0; }
+        .legal-box p { margin-top: 0; margin-bottom: 10px; }
 
         .canvas-container {
             position: relative;
@@ -99,14 +102,17 @@
         <h2>Master Employment Agreement</h2>
         
         <div class="legal-box">
-            <h3>1. Scope of Work</h3>
-            <p>This agreement confirms that the undersigned is an At-Will Employee (W-2) of Well Done Construction LLC. The employee agrees to perform duties as assigned by the Dispatch system.</p>
+            <h3>1. Scope of Work &amp; On-Call Status</h3>
+            <p>This agreement confirms that the undersigned is an At-Will, On-Call, Variable-Hour Employee (W-2) of Well Done Construction LLC. Work is dispatched based on project availability with no guaranteed minimum hours per day, week, or pay period. The employee retains the right to accept or decline dispatched assignments and agrees to perform accepted duties to trade standards.</p>
             
             <h3>2. Safety Standards</h3>
-            <p>The employee agrees to adhere to all safety policies and procedures communicated verbally or published online by Well Done Construction LLC. Noncompliance with any safety policy constitutes grounds for immediate termination of employment.</p>
+            <p>The employee agrees to maintain valid safety credentials (minimum OSHA 10 Construction), use trade-appropriate PPE, and adhere to all safety policies communicated verbally or published online by Well Done Construction LLC. Noncompliance with any safety policy constitutes grounds for immediate termination of employment.</p>
             
             <h3>3. Compensation</h3>
-            <p>Compensation is determined on a per-job basis and defined in the applicable job manifest. All payments are processed through the Company’s payroll service provider.</p>
+            <p>Compensation is strictly hourly for active, GPS-verified on-site wrench time at the hourly tier rate assigned in the applicable job manifest. Standby time on the bench awaiting dispatch is unpaid. Job assignments are made at the sole discretion of Well Done Construction LLC based on qualifications and skill set. All wages are processed through the Company’s W-2 payroll service provider in use at the time.</p>
+
+            <h3>4. Nevada Statutory Breaks (NRS 608)</h3>
+            <p>The employee agrees to take and accurately log all required Nevada break periods via the Worker Portal: one paid 10-minute rest period for every 4 hours worked (or major fraction thereof), and one unpaid 30-minute meal period for any continuous shift exceeding 6 hours.</p>
         </div>
 
         <div id="signature-section">
@@ -116,7 +122,7 @@
                 <canvas id="sig-canvas"></canvas>
             </div>
 
-            <button id="submit-btn">I AGREE & SIGN</button>
+            <button id="submit-btn">I AGREE &amp; SIGN</button>
             <button type="button" class="clear-btn" id="clear-btn">Clear Signature</button>
         </div>
         
@@ -201,11 +207,10 @@
             statusMsg.innerText = "";
         });
 
-      document.getElementById('next-btn').addEventListener('click', () => {
-    // This ensures the browser goes exactly where you want it to go
-    const destination = "https://welldoneconstruction.pro/onboarding.html";
-    window.location.href = `${destination}?email=${encodeURIComponent(email)}`;
-});
+        document.getElementById('next-btn').addEventListener('click', () => {
+            const destination = "https://welldoneconstruction.pro/onboarding.html";
+            window.location.href = `${destination}?email=${encodeURIComponent(email)}`;
+        });
 
         function handleSuccess() {
             document.getElementById('signature-section').style.display = 'none';
@@ -226,12 +231,11 @@
             btn.disabled = true;
 
             const payload = {
-    action: 'saveSignature',
-    email: email,
-    base64: canvas.toDataURL(), 
-    agreementHtml: document.querySelector('.legal-box').innerHTML
-    // I removed the idBase64 and oshaBase64 lines completely
-};
+                action: 'saveSignature',
+                email: email,
+                base64: canvas.toDataURL(), 
+                agreementHtml: document.querySelector('.legal-box').innerHTML
+            };
 
             try {
                 const response = await fetch(API_URL, {
@@ -239,11 +243,7 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
-                
-                // GAS sends 302 redirects which 'fetch' catches as errors sometimes
-                // We assume success if the request finishes without a 400/500
                 handleSuccess();
-
             } catch (error) {
                 console.error(error);
                 handleSuccess(); // Common fallback for GAS redirects
