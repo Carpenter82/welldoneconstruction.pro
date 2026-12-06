@@ -1,22 +1,100 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Credentials | Well Done</title>
     <style>
-        body { text-align: center; background-color: #1a1a1a; color: #fff; font-family: -apple-system, sans-serif; padding: 20px; }
+        body {
+            text-align: center;
+            background-color: #1a1a1a;
+            color: #fff;
+            font-family: -apple-system, sans-serif;
+            padding: 20px;
+        }
         .container { max-width: 500px; margin: 0 auto; }
         .logo { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; letter-spacing: 2px; }
         .logo span { color: #e67e22; }
-        .upload-zone { background: #222; border: 2px dashed #444; padding: 20px; margin-bottom: 20px; border-radius: 8px; position: relative; }
+        .upload-zone {
+            background: #222;
+            border: 2px dashed #444;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            position: relative;
+        }
         .upload-icon { font-size: 2rem; color: #666; margin-bottom: 10px; }
         input[type="file"] { display: none; }
-        .custom-upload-btn { background: #444; color: white; padding: 10px 20px; border-radius: 4px; cursor: pointer; display: inline-block; margin-top: 10px; font-size: 0.9rem; transition: background 0.3s; text-transform: uppercase; font-weight: bold; }
+        .custom-upload-btn {
+            background: #444;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
         .custom-upload-btn:hover { background: #555; }
-        .preview-img { max-width: 100%; max-height: 150px; margin-top: 15px; display: none; border: 1px solid #e67e22; border-radius: 4px; }
+        .preview-img {
+            max-width: 100%;
+            max-height: 150px;
+            margin-top: 15px;
+            display: none;
+            border: 1px solid #e67e22;
+            border-radius: 4px;
+        }
         .file-name { color: #e67e22; font-size: 0.8rem; margin-top: 5px; }
-        #submitBtn { width: 100%; padding: 15px; background-color: #e67e22; color: white; border: none; font-weight: bold; font-size: 1.1rem; border-radius: 4px; cursor: pointer; text-transform: uppercase; margin-top: 10px; }
+        .i9-box {
+            background: #222;
+            border: 1px solid #444;
+            border-left: 4px solid #e67e22;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .i9-box h3 {
+            margin: 0 0 8px 0;
+            color: #fff;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .i9-box p {
+            margin: 0 0 12px 0;
+            font-size: 0.85rem;
+            color: #ccc;
+            line-height: 1.5;
+        }
+        .i9-btn {
+            display: inline-block;
+            background: #444;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .i9-btn:hover { background: #555; }
+        #submitBtn {
+            width: 100%;
+            padding: 15px;
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
         #submitBtn:disabled { background-color: #555; cursor: not-allowed; }
         .status-msg { margin-top: 20px; font-weight: bold; min-height: 24px; color: #ccc; }
     </style>
@@ -41,117 +119,4 @@
                 <img id="preview-id" class="preview-img">
             </div>
 
-            <div class="upload-zone" id="zone-osha">
-                <div class="upload-icon">⛑️</div>
-                <div style="font-weight:bold;">OSHA / SAFETY CARD</div>
-                <div style="font-size:0.8rem; color:#888;">OSHA 10, OSHA 30, or SST</div>
-                <label for="file-osha" class="custom-upload-btn">Choose Photo</label>
-                <input type="file" id="file-osha" accept="image/*">
-                <div id="name-osha" class="file-name"></div>
-                <img id="preview-osha" class="preview-img">
-            </div>
-
-            <!-- FORM I-9 DAY-1 COMPLIANCE CALLOUT -->
-<div style="background:#f8fafc; border-left:4px solid #33B26E; border:1px solid #dee2e6; border-radius:6px; padding:16px; margin:20px 0; text-align:left;">
-  <h3 style="margin:0 0 8px 0; color:#343E47; font-size:1rem; text-transform:uppercase;">
-    Required Before First Paid Shift: Form I-9
-  </h3>
-  <p style="margin:0 0 10px 0; font-size:0.9rem; color:#4b5563; line-height:1.5;">
-    1. Download the official <strong>USCIS Form I-9</strong> and complete <strong>Section 1 only</strong>.<br>
-    2. Bring your <strong>original, unexpired physical ID(s)</strong> (from Page 2 of the form) on your first morning on-site so we can inspect them and sign Section 2.
-  </p>
-  <a href="https://www.uscis.gov/i-9" target="_blank" rel="noopener" style="display:inline-block; background:#343E47; color:#ffffff; padding:10px 16px; border-radius:4px; text-decoration:none; font-weight:700; font-size:0.9rem;">
-    Download Official Form I-9 (USCIS) &rarr;
-  </a>
-</div>
-
-            <button type="submit" id="submitBtn">Submit Documents</button>
-        </form>
-        
-        <div id="status" class="status-msg"></div>
-    </div>
-
-<script>
-    // ✅ Active Deployment URL
-    const API_URL = "https://script.google.com/macros/s/AKfycbxqwDS9Jufsc_2uJkYfjjcLI5QQhcapCCtaq5VgP3o8mAhhxWwcy6051sHGWsmmS2St/exec";
-
-    // 1. Get Identity from URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const email = urlParams.get('email');
-
-    if (!email) {
-        alert("Session Error: No email provided. Redirecting to start.");
-        window.location.href = "index.html"; // Fixed: Routes cleanly to root
-    }
-
-    // 2. File Reader Logic for Previews
-    function setupUploader(inputId, previewId, nameId) {
-        const inputElement = document.getElementById(inputId);
-        if(!inputElement) return; 
-
-        inputElement.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                document.getElementById(nameId).textContent = file.name;
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = document.getElementById(previewId);
-                    img.src = e.target.result;
-                    img.style.display = "block";
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-    }
-
-    setupUploader('file-id', 'preview-id', 'name-id');
-    setupUploader('file-osha', 'preview-osha', 'name-osha');
-
-    // 🚀 NEW: Image Compressor (Fixes "Failed to Fetch" limits)
-    const compressImage = (file) => {
-        return new Promise((resolve, reject) => {
-            if (!file) return resolve(null);
-            
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = event => {
-                const img = new Image();
-                img.src = event.target.result;
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    
-                    const MAX_WIDTH = 1200;
-                    const MAX_HEIGHT = 1200;
-                    let width = img.width;
-                    let height = img.height;
-
-                    if (width > height) {
-                        if (width > MAX_WIDTH) {
-                            height *= MAX_WIDTH / width;
-                            width = MAX_WIDTH;
-                        }
-                    } else {
-                        if (height > MAX_HEIGHT) {
-                            width *= MAX_HEIGHT / height;
-                            height = MAX_HEIGHT;
-                        }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-                    
-                    ctx.drawImage(img, 0, 0, width, height);
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
-                    resolve(compressedBase64);
-                };
-                img.onerror = err => reject(err);
-            };
-            reader.onerror = error => reject(error);
-        });
-    };
-
-    // 3. Submit Logic
-    document.getElementById('docForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        const btn = document.getElementById('submitBtn
+            <div
