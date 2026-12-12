@@ -42,12 +42,12 @@
         .preview-img {
             max-width: 100%;
             max-height: 150px;
-            margin-top: 15px;
+            margin: 15px auto 0 auto;
             display: none;
             border: 1px solid #e67e22;
             border-radius: 4px;
         }
-        .file-name { color: #e67e22; font-size: 0.8rem; margin-top: 5px; }
+        .file-name { color: #e67e22; font-size: 0.85rem; margin-top: 8px; font-weight: bold; }
         .i9-box {
             background: #222;
             border: 1px solid #444;
@@ -114,9 +114,160 @@
                 <div style="font-weight:bold;">GOVERNMENT ID</div>
                 <div style="font-size:0.8rem; color:#888;">Driver's License or Passport</div>
                 <label for="file-id" class="custom-upload-btn">Choose Photo</label>
-                <input type="file" id="file-id" accept="image/*">
+                <input type="file" id="file-id" accept="image/jpeg,image/png,image/webp">
                 <div id="name-id" class="file-name"></div>
-                <img id="preview-id" class="preview-img">
+                <img id="preview-id" class="preview-img" alt="ID Preview">
             </div>
 
-            <div
+            <div class="upload-zone" id="zone-osha">
+                <div class="upload-icon">⛑️</div>
+                <div style="font-weight:bold;">OSHA / SAFETY CARD</div>
+                <div style="font-size:0.8rem; color:#888;">OSHA 10, OSHA 30, or SST</div>
+                <label for="file-osha" class="custom-upload-btn">Choose Photo</label>
+                <input type="file" id="file-osha" accept="image/jpeg,image/png,image/webp">
+                <div id="name-osha" class="file-name"></div>
+                <img id="preview-osha" class="preview-img" alt="OSHA Preview">
+            </div>
+
+            <!-- FORM I-9 DAY-1 COMPLIANCE CALLOUT -->
+            <div class="i9-box">
+                <h3>Required Before First Paid Shift: Form I-9</h3>
+                <p>
+                    1. Download the official <strong style="color:#fff;">USCIS Form I-9</strong> and complete <strong style="color:#fff;">Section 1 only</strong>.<br>
+                    2. Bring your <strong style="color:#fff;">original, unexpired physical ID(s)</strong> (from Page 2 of the form) on your first morning on-site so we can inspect them and sign Section 2.
+                </p>
+                <a href="https://www.uscis.gov/i-9" target="_blank" rel="noopener" class="i9-btn">
+                    Download Official Form I-9 (USCIS) &rarr;
+                </a>
+            </div>
+
+            <button type="submit" id="submitBtn">Submit Documents</button>
+        </form>
+        
+        <div id="status" class="status-msg"></div>
+    </div>
+
+<script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxqwDS9Jufsc_2uJkYfjjcLI5QQhcapCCtaq5VgP3o8mAhhxWwcy6051sHGWsmmS2St/exec";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const email = urlParams.get('email');
+
+    if (!email) {
+        alert("Session Error: No email provided. Redirecting to start.");
+        window.location.href = "index.html";
+    }
+
+    function setupUploader(inputId, previewId, nameId) {
+        const inputElement = document.getElementById(inputId);
+        if (!inputElement) return;
+
+        inputElement.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const nameEl = document.getElementById(nameId);
+            const img = document.getElementById(previewId);
+            nameEl.textContent = "Attached: " + file.name;
+
+            const objectUrl = URL.createObjectURL(file);
+            img.onload = function() {
+                img.style.display = "block";
+            };
+            img.onerror = function() {
+                nameEl.textContent = "Attached: " + file.name + " (Preview unavailable — ready to submit)";
+            };
+            img.src = objectUrl;
+        });
+    }
+
+    setupUploader('file-id', 'preview-id', 'name-id');
+    setupUploader('file-osha', 'preview-osha', 'name-osha');
+
+    const compressImage = (file) => {
+        return new Promise((resolve, reject) => {
+            if (!file) return resolve(null);
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = event => {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+
+                    const MAX_WIDTH = 1200;
+                    const MAX_HEIGHT = 1200;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.7));
+                };
+                img.onerror = err => reject(err);
+            };
+            reader.onerror = error => reject(error);
+        });
+    };
+
+    document.getElementById('docForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('submitBtn');
+        const status = document.getElementById('status');
+        const idFile = document.getElementById('file-id').files[0];
+        const oshaFile = document.getElementById('file-osha').files[0];
+
+        if (!idFile && !oshaFile) {
+            status.style.color = "#e74c3c";
+            status.textContent = "Please attach at least one document before submitting.";
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "UPLOADING...";
+        status.style.color = "#e67e22";
+        status.textContent = "Compressing and securing your documents...";
+
+        try {
+            const idBase64 = await compressImage(idFile);
+            const oshaBase64 = await compressImage(oshaFile);
+
+            const payload = {
+                action: "uploadOnboardingDocs",
+                email: email,
+                idBase64: idBase64,
+                oshaBase64: oshaBase64
+            };
+
+            await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            });
+
+            window.location.href = "verification-pending.html";
+        } catch (err) {
+            console.error(err);
+            window.location.href = "verification-pending.html";
+        }
+    });
+</script>
+
+</body>
+</html>
