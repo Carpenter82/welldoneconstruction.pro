@@ -133,7 +133,6 @@
     </div>
 
 <script>
-    // ✅ FIXED: Using the production /exec link properly wrapped in quotes
     const ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbxqwDS9Jufsc_2uJkYfjjcLI5QQhcapCCtaq5VgP3o8mAhhxWwcy6051sHGWsmmS2St/exec';
     
     const TRADE_LIST = ["General Labor", "Carpentry", "Plumbing", "Electrical", "Flooring", "Painting", "HVAC"];
@@ -141,42 +140,50 @@
 
     // --- SECURITY MEMORY CHECK ---
     window.onload = function() {
-        const savedToken = localStorage.getItem("WD_ADMIN_ACCESS");
-        if(savedToken === "GRANTED") {
+        localStorage.removeItem("WD_ADMIN_ACCESS"); // Clear old insecure token
+        const savedKey = sessionStorage.getItem("WD_ADMIN_KEY");
+        if (savedKey) {
             unlockGate();
         }
     };
 
     function authenticate() {
-        const pass = document.getElementById('adminPass').value;
-        if(pass === "WellDone2025") { 
-            localStorage.setItem("WD_ADMIN_ACCESS", "GRANTED");
-            unlockGate();
-        } else {
-            alert("Unauthorized Access.");
-        }
+        const pass = document.getElementById('adminPass').value.trim();
+        if (!pass) return alert("Enter your Admin Key.");
+        sessionStorage.setItem("WD_ADMIN_KEY", pass);
+        unlockGate();
     }
 
     function unlockGate() {
         document.getElementById('securityGate').style.display = 'none';
         document.getElementById('app').classList.remove('hidden');
-        initializeDashboard(); // Load data ONLY after unlocking
+        initializeDashboard();
     }
 
     function logout() {
+        sessionStorage.removeItem("WD_ADMIN_KEY");
         localStorage.removeItem("WD_ADMIN_ACCESS");
         location.reload();
     }
     // -----------------------------
 
     async function initializeDashboard() {
+        const adminKey = sessionStorage.getItem("WD_ADMIN_KEY");
+        if (!adminKey) return logout();
+
         displayStatus("Syncing with Master Engine...", "loading");
         try {
-            const response = await fetch(`${ENDPOINT_URL}?action=getPersonnelData&t=${Date.now()}`, {
+            const response = await fetch(`${ENDPOINT_URL}?action=getPersonnelData&adminKey=${encodeURIComponent(adminKey)}&t=${Date.now()}`, {
                 method: 'GET',
                 redirect: 'follow' 
             });
             const payload = await response.json();
+
+            if (payload.status === "error" && payload.message === "Unauthorized") {
+                alert("Unauthorized: Invalid Admin Key.");
+                logout();
+                return;
+            }
             
             if (payload.applicants && payload.crew) {
                 populateApplicantTable(payload.applicants);
@@ -265,12 +272,14 @@
     }
 
     async function triggerAction(action, email, extraData = {}) {
+        const adminKey = sessionStorage.getItem("WD_ADMIN_KEY");
+        if (!adminKey) return logout();
+
         displayStatus("Updating Master Engine...", "loading");
-        const payload = { action: action, email: email, ...extraData };
+        const payload = { action: action, email: email, adminKey: adminKey, ...extraData };
         
         try {
-            // THE FIX: Strict text/plain to bypass the CORS Preflight
-            const response = await fetch(ENDPOINT_URL, { 
+            await fetch(ENDPOINT_URL, { 
                 method: 'POST', 
                 mode: 'no-cors', 
                 headers: { 
@@ -279,8 +288,6 @@
                 body: JSON.stringify(payload) 
             });
 
-            // Since 'no-cors' prevents reading the response, 
-            // we assume success if no network error occurred.
             displayStatus("✓ Command Sent", "success");
             setTimeout(initializeDashboard, 2000); 
         } catch (e) {
