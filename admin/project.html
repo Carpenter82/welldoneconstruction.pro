@@ -203,7 +203,26 @@
 <script>
     const MASTER_ENGINE_URL = 'https://script.google.com/macros/s/AKfycbxqwDS9Jufsc_2uJkYfjjcLI5QQhcapCCtaq5VgP3o8mAhhxWwcy6051sHGWsmmS2St/exec';
 
-    window.onload = synchronizeDashboard;
+    function getAdminKeyOrRedirect() {
+        const key = sessionStorage.getItem("WD_ADMIN_KEY");
+        if (!key) {
+            window.location.href = "index.html";
+            return null;
+        }
+        return key;
+    }
+
+    function handleUnauthorized() {
+        sessionStorage.removeItem("WD_ADMIN_KEY");
+        alert("Session expired or unauthorized. Please log in again.");
+        window.location.href = "index.html";
+    }
+
+    window.onload = function() {
+        if (getAdminKeyOrRedirect()) {
+            synchronizeDashboard();
+        }
+    };
 
     function toggleDispatchMode(mode) {
         document.querySelectorAll('.tab-control').forEach(t => t.classList.remove('active'));
@@ -219,9 +238,16 @@
     }
 
     async function synchronizeDashboard() {
+        const adminKey = getAdminKeyOrRedirect();
+        if (!adminKey) return;
+
         try {
-            const response = await fetch(`${MASTER_ENGINE_URL}?action=getAdminDashboard&nocache=${Date.now()}`);
+            const response = await fetch(`${MASTER_ENGINE_URL}?action=getAdminDashboard&adminKey=${encodeURIComponent(adminKey)}&nocache=${Date.now()}`);
             const payload = await response.json();
+
+            if (payload.status === "error" && payload.message === "Unauthorized") {
+                return handleUnauthorized();
+            }
             
             const addressList = document.getElementById('addressHistory');
             addressList.innerHTML = '';
@@ -354,6 +380,10 @@
     }
 
     async function transmit(payload, btn, originalText) {
+        const adminKey = getAdminKeyOrRedirect();
+        if (!adminKey) return;
+        payload.adminKey = adminKey;
+
         try {
             const response = await fetch(MASTER_ENGINE_URL, { 
                 method: 'POST', 
@@ -362,6 +392,10 @@
             });
             
             const result = await response.json();
+
+            if (result.status === "error" && result.message === "Unauthorized") {
+                return handleUnauthorized();
+            }
             
             if (result.status === "success" || result.newId) {
                 alert("✅ Success: Command Processed");
